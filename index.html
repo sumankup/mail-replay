@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMuse AI - AI Email Response Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- PWA Support -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4a6cf7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MailMuse">
+    <link rel="apple-touch-icon" href="/public/icons/icon-512x512.svg">
+    
+    <!-- iOS specific -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MailMuse">
+    
+    <!-- iOS icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-envelope-open-text"></i>
+                <h1>MailMuse AI</h1>
+                <install-button></install-button>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span class="user-name" id="userName">Welcome, User!</span>
+                <span class="plan-badge" id="planBadge">Free Plan</span>
+            </div>
+            <div class="header-right">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+                <button class="settings-btn" onclick="mailmuse.showAISettings()">
+                    <i class="fas fa-cog"></i>
+                    AI Settings
+                </button>
+                <dark-mode-toggle></dark-mode-toggle>
+                <div class="plan-details-box" id="planDetailsBox">
+                    <span class="plan-details-text">Plan Details</span>
+                </div>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                    <button class="signup-btn" id="signupBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Section -->
+            <section class="hero">
+                <h2>Craft Perfect Email Replies in Seconds</h2>
+                <p>AI-powered email response generator that helps you communicate smarter, faster, and with greater confidence.</p>
+            </section>
+
+            <!-- AI Status Section -->
+            <section class="ai-status-section">
+                <div id="ai-status" class="ai-status"></div>
+            </section>
+
+            <!-- Email Input Section -->
+            <section class="email-input-section">
+                <div class="input-header">
+                    <h3>Paste Your Email</h3>
+                </div>
+                <div class="input-container">
+                    <textarea id="emailInput" placeholder="Paste the email you want to reply to here..." rows="8"></textarea>
+                </div>
+            </section>
+
+            <!-- Tone Selection -->
+            <section class="tone-selection">
+                <h3>Select Response Tone</h3>
+                <div class="tone-options">
+                    <button class="tone-btn active" data-tone="formal">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Formal</span>
+                    </button>
+                    <button class="tone-btn" data-tone="casual">
+                        <i class="fas fa-smile"></i>
+                        <span>Casual</span>
+                    </button>
+                    <button class="tone-btn pro-feature" data-tone="friendly">
+                        <i class="fas fa-heart"></i>
+                        <span>Friendly</span>
+                        <i class="fas fa-crown pro-icon"></i>
+                    </button>
+                    <button class="tone-btn pro-feature" data-tone="concise">
+                        <i class="fas fa-compress-alt"></i>
+                        <span>Concise</span>
+                        <i class="fas fa-crown pro-icon"></i>
+                    </button>
+                    <button class="tone-btn pro-feature" data-tone="witty">
+                        <i class="fas fa-laugh"></i>
+                        <span>Witty</span>
+                        <i class="fas fa-crown pro-icon"></i>
+                    </button>
+                    <button class="tone-btn pro-feature" data-tone="professional">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Professional</span>
+                        <i class="fas fa-crown pro-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Generate Button -->
+            <section class="generate-section">
+                <button class="generate-btn" id="generateBtn">
+                    <i class="fas fa-magic"></i>
+                    Generate AI Responses
+                </button>
+            </section>
+
+            <!-- Response Results -->
+            <section class="response-results" id="responseResults" style="display: none;">
+                <h3>Generated Responses</h3>
+                <div class="responses-container" id="responsesContainer">
+                    <!-- Generated responses will be inserted here -->
+                </div>
+            </section>
+
+            <!-- Premium Features Section -->
+            <section class="premium-features" id="premiumFeatures" style="display: none;">
+                <h2>Premium Features</h2>
+                <div class="feature-section">
+                    <h3>Pro Features</h3>
+                    <div class="feature-row">
+                        <button class="feature-btn pro-feature" id="exportBtn" disabled style="opacity: 0.3; cursor: not-allowed; pointer-events: none;">
+                            <i class="fas fa-file-pdf"></i>
+                            Export to PDF
+                            <span style="font-size: 10px; display: block; color: #999;">Premium Only</span>
+                        </button>
+                        <button class="feature-btn pro-feature" id="historyBtn">
+                            <i class="fas fa-history"></i>
+                            Response History
+                        </button>
+                        <button class="feature-btn pro-feature" id="languageBtn">
+                            <i class="fas fa-globe"></i>
+                            Multi-Language
+                        </button>
+                    </div>
+                </div>
+                <div class="feature-section">
+                    <h3>Premium Features</h3>
+                    <div class="feature-row">
+                        <button class="feature-btn premium-feature" id="analysisBtn">
+                            <i class="fas fa-brain"></i>
+                            AI Email Analysis
+                        </button>
+                        <button class="feature-btn premium-feature" id="customToneBtn">
+                            <i class="fas fa-palette"></i>
+                            Custom Tones
+                        </button>
+                        <button class="feature-btn premium-feature" id="teamBtn">
+                            <i class="fas fa-users"></i>
+                            Team Collaboration
+                        </button>
+                        <button class="feature-btn premium-feature" id="analyticsBtn">
+                            <i class="fas fa-chart-line"></i>
+                            Analytics Dashboard
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Login Modal -->
+        <div class="modal" id="loginModal">
+            <div class="modal-content">
+                <span class="close-modal" data-modal="loginModal">&times;</span>
+                <h3>Login to MailMuse AI</h3>
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="auth-submit-btn">Login</button>
+                    <div class="auth-divider">
+                        <span>or</span>
+                    </div>
+                    <button type="button" id="googleLoginBtn" class="auth-btn google-btn">
+                        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="#" id="switchToSignup">Sign up</a></p>
+            </div>
+        </div>
+
+        <!-- Signup Modal -->
+        <div class="modal" id="signupModal">
+            <div class="modal-content">
+                <span class="close-modal" data-modal="signupModal">&times;</span>
+                <h3>Create Your Account</h3>
+                <form class="auth-form" id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreeTerms" required>
+                            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <button type="submit" class="auth-submit-btn">Create Account</button>
+                    <div class="auth-divider">
+                        <span>or</span>
+                    </div>
+                    <button type="button" id="googleSignupBtn" class="auth-btn google-btn">
+                        <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Sign up with Google
+                    </button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+            </div>
+        </div>
+
+        <!-- Upgrade Modal -->
+        <div class="modal" id="upgradeModal">
+            <div class="modal-content">
+                <span class="close-modal" data-modal="upgradeModal">&times;</span>
+                <h3>Upgrade to Pro Plan</h3>
+                <p>Get unlimited responses and access to all premium features for just $9.99/month.</p>
+                <div class="modal-buttons">
+                    <button class="cancel-upgrade">Cancel</button>
+                    <button class="confirm-upgrade">Upgrade Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <i class="fas fa-cog fa-spin"></i>
+                <p>Generating AI responses...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Details Modal -->
+    <div id="planDetailsModal" class="modal">
+        <div class="modal-content plan-details-modal">
+            <div class="modal-header">
+                <h2>Choose Your Plan</h2>
+                <button class="close-modal-btn" id="closePlanModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="plans-grid">
+                    <div class="plan-card free-plan">
+                        <div class="plan-header">
+                            <h3>Free</h3>
+                            <div class="plan-price">$0<span>/month</span></div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ 5 emails per month</li>
+                                <li>✓ Basic tone options</li>
+                                <li>✓ Standard templates</li>
+                                <li>✗ Export to PDF</li>
+                                <li>✗ Email history</li>
+                                <li>✗ Multiple languages</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn current-plan" disabled>Current Plan</button>
+                    </div>
+                    
+                    <div class="plan-card pro-plan">
+                        <div class="plan-header">
+                            <h3>Pro</h3>
+                            <div class="plan-price">$9.99<span>/month</span></div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ Unlimited emails</li>
+                                <li>✓ All tone options</li>
+                                <li>✓ Premium templates</li>
+                                <li>✓ Email history</li>
+                                <li>✓ Multiple languages</li>
+                                <li>✗ Export to PDF</li>
+                                <li>✗ AI email analysis</li>
+                                <li>✗ Custom tones</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn pro-btn" onclick="mailmuse.upgradeToPro()">Upgrade to Pro</button>
+                    </div>
+                    
+                    <div class="plan-card premium-plan">
+                        <div class="coming-soon-badge">Coming Soon</div>
+                        <div class="plan-header">
+                            <h3>Premium</h3>
+                            <div class="plan-price" style="display: none;">$19.99<span>/month</span></div>
+                        </div>
+                        <div class="plan-features">
+                            <ul>
+                                <li>✓ Everything in Pro</li>
+                                <li>✓ Export to PDF</li>
+                                <li>✓ AI email analysis</li>
+                                <li>✓ Custom tone creation</li>
+                                <li>✓ Team collaboration</li>
+                                <li>✓ Analytics dashboard</li>
+                                <li>✓ API access</li>
+                                <li>✓ Priority support</li>
+                            </ul>
+                        </div>
+                        <button class="plan-btn premium-btn" disabled style="opacity: 0.6; cursor: not-allowed;">Coming Soon</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Settings Modal -->
+    <div id="aiSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>AI Configuration</h2>
+                <span class="close" onclick="mailmuse.closeModal('aiSettingsModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Configure your AI API keys to enable real AI-powered email responses:</p>
+                
+                <div class="api-config-section">
+                    <h3>OpenRouter (Recommended - Free Credits)</h3>
+                    <p>Get your free API key from <a href="https://openrouter.ai" target="_blank">openrouter.ai</a> - Includes free credits for multiple models</p>
+                    <input type="password" id="openrouterApiKey" placeholder="Enter OpenRouter API key" class="api-key-input" value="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">
+                </div>
+                
+                <div class="api-config-section">
+                    <h3>Groq (Alternative - Free)</h3>
+                    <p>Get your free API key from <a href="https://console.groq.com" target="_blank">console.groq.com</a></p>
+                    <input type="password" id="groqApiKey" placeholder="Enter Groq API key" class="api-key-input">
+                </div>
+                
+                <div class="api-config-section">
+                    <h3>Hugging Face (Alternative)</h3>
+                    <p>Get your free API key from <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co</a></p>
+                    <input type="password" id="hfApiKey" placeholder="Enter Hugging Face API key" class="api-key-input">
+                </div>
+                
+                <div class="api-config-section">
+                    <h3>OpenAI (Paid)</h3>
+                    <p>Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></p>
+                    <input type="password" id="openaiApiKey" placeholder="Enter OpenAI API key" class="api-key-input">
+                </div>
+                
+                <div class="modal-actions">
+                    <button onclick="mailmuse.saveAISettings()" class="btn-primary">Save Settings</button>
+                    <button onclick="mailmuse.testAIConnection()" class="btn-secondary">Test Connection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/js/idb-service.js"></script>
+    <script src="/public/js/api-service.js"></script>
+    <script src="ai-service.js"></script>
+    <script src="script.js"></script>
+    <script src="/public/js/pwa.js"></script>
+    <script src="/public/components/install-button.js"></script>
+    <script src="/public/components/offline-indicator.js"></script>
+    <script src="/public/components/dark-mode-toggle.js"></script>
+    
+    <offline-indicator></offline-indicator>
+</body>
+</html>

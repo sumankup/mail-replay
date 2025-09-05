@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Mode Test</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .test-container {
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .test-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+        }
+        
+        .test-input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 2px solid var(--input-border);
+            background: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 5px;
+        }
+        
+        .test-button {
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-envelope-open-text"></i>
+                <h1>Dark Mode Test</h1>
+            </div>
+            <div class="header-right">
+                <dark-mode-toggle></dark-mode-toggle>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="test-container">
+                <div class="test-header">
+                    <h2>Dark Mode Testing</h2>
+                    <p>This page tests the dark mode functionality for MailMuse AI.</p>
+                </div>
+                
+                <div class="test-section">
+                    <h3>Text Input Test</h3>
+                    <p>Test how input fields look in different themes:</p>
+                    <input type="text" class="test-input" placeholder="Type something here...">
+                    <textarea class="test-input" rows="3" placeholder="Test textarea..."></textarea>
+                    <button class="test-button">Test Button</button>
+                </div>
+                
+                <div class="test-section">
+                    <h3>Color Scheme Test</h3>
+                    <p>This section tests various text colors and backgrounds:</p>
+                    <ul>
+                        <li>Regular text should be readable in both themes</li>
+                        <li>Backgrounds should have appropriate contrast</li>
+                        <li>Borders and shadows should be visible but not harsh</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/public/components/dark-mode-toggle.js"></script>
+    <script>
+        // Initialize theme based on user preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+    </script>
+</body>
+</html>

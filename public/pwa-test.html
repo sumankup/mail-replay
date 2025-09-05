@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMuse AI - PWA Test</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4a6cf7">
+    <link rel="apple-touch-icon" href="/icons/icon-512x512.svg">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #4a6cf7;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #3a5ce5;
+        }
+        .result {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow: auto;
+        }
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+        }
+        .failure {
+            color: #721c24;
+            background-color: #f8d7da;
+        }
+        .warning {
+            color: #856404;
+            background-color: #fff3cd;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .test-item {
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .test-item h3 {
+            margin-top: 0;
+            font-size: 16px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-pass {
+            background-color: #28a745;
+        }
+        .status-fail {
+            background-color: #dc3545;
+        }
+        .status-warning {
+            background-color: #ffc107;
+        }
+        .offline-test {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>MailMuse AI - PWA Test</h1>
+    
+    <div class="card">
+        <h2>PWA Status</h2>
+        <p>This page helps you test the Progressive Web App capabilities of MailMuse AI.</p>
+        
+        <button id="runTests">Run All Tests</button>
+        <button id="installApp">Install App</button>
+        <button id="clearCache">Clear Cache</button>
+        <button id="testOffline">Test Offline Mode</button>
+        
+        <div id="testResults" class="result">Click "Run All Tests" to check PWA status...</div>
+    </div>
+    
+    <div class="card">
+        <h2>Test Results</h2>
+        <div class="test-grid" id="testGrid"></div>
+    </div>
+    
+    <div class="card offline-test">
+        <h2>Offline Testing</h2>
+        <p>To test offline functionality:</p>
+        <ol>
+            <li>Click "Test Offline Mode" above</li>
+            <li>Disconnect from the internet or use Chrome DevTools to simulate offline</li>
+            <li>Try to navigate to the main app and verify it loads</li>
+            <li>Check if cached data is displayed</li>
+        </ol>
+    </div>
+
+    <script src="/public/js/pwa-test.js" data-test-ui="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const testResultsEl = document.getElementById('testResults');
+            const testGridEl = document.getElementById('testGrid');
+            const installButton = document.getElementById('installApp');
+            const clearCacheButton = document.getElementById('clearCache');
+            const testOfflineButton = document.getElementById('testOffline');
+            
+            // Run tests button
+            document.getElementById('runTests').addEventListener('click', async () => {
+                testResultsEl.textContent = 'Running tests...';
+                testResultsEl.className = 'result';
+                
+                try {
+                    const results = await PWATest.runAllTests();
+                    testResultsEl.textContent = JSON.stringify(results, null, 2);
+                    
+                    // Update test grid
+                    testGridEl.innerHTML = '';
+                    
+                    // Create test items
+                    createTestItem('Standalone Mode', results.isStandalone);
+                    createTestItem('Service Worker API', results.serviceWorkerSupported);
+                    createTestItem('Can Be Installed', results.canBeInstalled);
+                    createTestItem('Service Worker', results.serviceWorker.success);
+                    createTestItem('Cache Storage', results.cacheStorage.success);
+                    createTestItem('IndexedDB', results.indexedDB.success);
+                    
+                    // Overall status
+                    const overallItem = document.createElement('div');
+                    overallItem.className = `test-item ${results.overallStatus.ready ? 'success' : 'failure'}`;
+                    overallItem.innerHTML = `
+                        <h3>Overall Status</h3>
+                        <p>
+                            <span class="status-indicator ${results.overallStatus.ready ? 'status-pass' : 'status-fail'}"></span>
+                            ${results.overallStatus.ready ? 'PWA Ready' : 'PWA Not Ready'}
+                        </p>
+                        <p>Required: ${results.overallStatus.required}</p>
+                        <p>Optional: ${results.overallStatus.optional}</p>
+                    `;
+                    testGridEl.appendChild(overallItem);
+                    
+                    // Update install button visibility
+                    installButton.style.display = results.canBeInstalled ? 'inline-block' : 'none';
+                    
+                } catch (error) {
+                    testResultsEl.textContent = `Error running tests: ${error.message}`;
+                    testResultsEl.className = 'result failure';
+                }
+            });
+            
+            // Install button
+            installButton.addEventListener('click', () => {
+                window.dispatchEvent(new CustomEvent('pwa-install-clicked'));
+            });
+            
+            // Clear cache button
+            clearCacheButton.addEventListener('click', async () => {
+                try {
+                    if ('caches' in window) {
+                        const cacheNames = await caches.keys();
+                        await Promise.all(
+                            cacheNames.filter(name => name.includes('mailmuse'))
+                                .map(name => caches.delete(name))
+                        );
+                        alert('Cache cleared successfully!');
+                    } else {
+                        alert('Cache API not supported in this browser');
+                    }
+                } catch (error) {
+                    alert(`Error clearing cache: ${error.message}`);
+                }
+            });
+            
+            // Test offline button
+            testOfflineButton.addEventListener('click', () => {
+                window.open('/', '_blank');
+            });
+            
+            // Helper function to create test items
+            function createTestItem(name, success) {
+                const item = document.createElement('div');
+                item.className = `test-item ${success ? 'success' : 'failure'}`;
+                item.innerHTML = `
+                    <h3>${name}</h3>
+                    <p>
+                        <span class="status-indicator ${success ? 'status-pass' : 'status-fail'}"></span>
+                        ${success ? 'Pass' : 'Fail'}
+                    </p>
+                `;
+                testGridEl.appendChild(item);
+            }
+        });
+    </script>
+</body>
+</html>

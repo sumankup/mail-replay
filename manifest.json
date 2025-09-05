@@ -1,0 +1,17 @@
+{
+  "name": "MailMuse AI",
+  "short_name": "MailMuse",
+  "description": "AI-powered email assistant for professionals",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4a6cf7",
+  "icons": [
+    {
+      "src": "/icons/icon-512x512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
