@@ -21,7 +21,7 @@ class AIService {
                     requestsPerMinute: 20
                 },
                 enabled: false,
-                apiKey: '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'
+                apiKey: process.env.OPENROUTER_API_KEY || 'your-openrouter-api-key'
             },
             groq: {
                 name: 'Groq',
